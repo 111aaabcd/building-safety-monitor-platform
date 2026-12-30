@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.safety.mapper.SpraySystemMapper">
+
+    <!-- 喷淋记录分页：位置/设备来自 device 与 device_location，监测点名称来自 environment_monitor_point -->
+    <select id="selectByPage" resultType="com.example.safety.entity.environment.SpraySystem">
+        SELECT ss.*,
+               emp.point_name AS point_name,
+               ea.device_name AS asset_name,
+               loc.name AS asset_location
+        FROM spray_system ss
+        LEFT JOIN environment_monitor_point emp ON emp.id = ss.monitor_point_id
+        LEFT JOIN device ea ON ea.id = ss.equipment_id
+        LEFT JOIN device_location loc ON loc.id = ss.location_id
+        <where>
+            <if test="data.assetName != null and data.assetName != ''">
+                AND ea.device_name LIKE CONCAT('%', #{data.assetName}, '%')
+            </if>
+            <if test="data.locationName != null and data.locationName != ''">
+                AND loc.name LIKE CONCAT('%', #{data.locationName}, '%')
+            </if>
+            <if test="data.operationType != null and data.operationType != ''">
+                AND ss.operation_type = #{data.operationType}
+            </if>
+            <if test="data.startTime != null">
+                AND ss.operation_time &gt;= #{data.startTime}
+            </if>
+            <if test="data.endTime != null">
+                AND ss.operation_time &lt;= #{data.endTime}
+            </if>
+        </where>
+        ORDER BY ss.operation_time DESC, ss.id DESC
+    </select>
+</mapper>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.safety.mapper.TowerInfoMapper">
+    <select id="getTowerList" resultType="com.example.safety.entity.build.TowerInfo">
+        SELECT ti.*,
+               d.device_name AS assetName,
+               d.device_code AS platformEqCode,
+               d.device_code AS assetCode,
+               dl.name AS locationName
+        FROM tower_info ti
+        LEFT JOIN device d ON ti.asset_id = d.id
+        LEFT JOIN device_location dl ON d.location_id = dl.id
+        ORDER BY ti.id ASC
+    </select>
+
+    <select id="getTowerByAssetId" resultType="com.example.safety.entity.build.TowerInfo">
+        SELECT ti.*,
+               d.device_name AS assetName,
+               d.device_code AS platformEqCode,
+               d.device_code AS assetCode,
+               dl.name AS locationName
+        FROM tower_info ti
+        LEFT JOIN device d ON ti.asset_id = d.id
+        LEFT JOIN device_location dl ON d.location_id = dl.id
+        WHERE ti.asset_id = #{assetId}
+        LIMIT 1
+    </select>
+</mapper>

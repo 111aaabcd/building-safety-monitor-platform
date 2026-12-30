@@ -1,0 +1,24 @@
+{
+  "crane_data": [
+    {"amplitude": 50.0, "assetId": 373, "height": 60.0, "moment": 396.84305, "monitorTime": "2025-11-12 17:07:35", "obliguity": 0.25, "rotation": 0.0, "weight": 13.91, "windSpeed": 9.69},
+    {"amplitude": 50.0, "assetId": 373, "height": 60.0, "moment": 350.8991, "monitorTime": "2025-11-12 17:07:38", "obliguity": 0.83, "rotation": 0.0, "weight": 15.3, "windSpeed": 10.23},
+    {"amplitude": 50.0, "assetId": 373, "height": 60.0, "moment": 352.30786, "monitorTime": "2025-11-12 17:07:41", "obliguity": 0.69, "rotation": 0.0, "weight": 12.18, "windSpeed": 10.63},
+    {"amplitude": 50.0, "assetId": 373, "height": 60.0, "moment": 393.36847, "monitorTime": "2025-11-12 17:07:44", "obliguity": 0.45, "rotation": 0.0, "weight": 14.38, "windSpeed": 10.88},
+    {"amplitude": 50.0, "assetId": 373, "height": 60.0, "moment": 365.10474, "monitorTime": "2025-11-12 17:07:47", "obliguity": 0.9, "rotation": 0.0, "weight": 19.98, "windSpeed": 9.69},
+    {"amplitude": 50.0, "assetId": 373, "height": 60.0, "moment": 377.7584, "monitorTime": "2025-11-12 17:07:50", "obliguity": 0.52, "rotation": 0.0, "weight": 13.91, "windSpeed": 10.81},
+    {"amplitude": 50.0, "assetId": 373, "height": 60.0, "moment": 329.0278, "monitorTime": "2025-11-12 17:07:53", "obliguity": 0.63, "rotation": 0.0, "weight": 10.81, "windSpeed": 10.55},
+    {"amplitude": 50.0, "assetId": 373, "height": 60.0, "moment": 367.9279, "monitorTime": "2025-11-12 17:08:02", "obliguity": 0.91, "rotation": 0.0, "weight": 15.53, "windSpeed": 9.46},
+    {"amplitude": 50.0, "assetId": 373, "height": 60.0, "moment": 381.85657, "monitorTime": "2025-11-12 17:08:05", "obliguity": 0.19, "rotation": 0.0, "weight": 12.27, "windSpeed": 8.55},
+    {"amplitude": 50.0, "assetId": 373, "height": 60.0, "moment": 346.69205, "monitorTime": "2025-11-12 17:08:08", "obliguity": 0.81, "rotation": 0.0, "weight": 17.15, "windSpeed": 8.39},
+    {"amplitude": 50.0, "assetId": 373, "height": 60.0, "moment": 353.472, "monitorTime": "2025-11-12 17:08:11", "obliguity": 0.67, "rotation": 0.0, "weight": 10.39, "windSpeed": 8.16},
+    {"amplitude": 50.0, "assetId": 373, "height": 60.0, "moment": 361.21405, "monitorTime": "2025-11-12 17:08:14", "obliguity": 0.75, "rotation": 0.0, "weight": 11.95, "windSpeed": 9.19},
+    {"amplitude": 50.0, "assetId": 373, "height": 60.0, "moment": 353.24286, "monitorTime": "2025-11-12 17:08:17", "obliguity": 0.74, "rotation": 0.0, "weight": 18.38, "windSpeed": 9.52},
+    {"amplitude": 50.0, "assetId": 373, "height": 60.0, "moment": 302.1298, "monitorTime": "2025-11-12 17:08:20", "obliguity": 0.33, "rotation": 0.0, "weight": 19.42, "windSpeed": 9.36},
+    {"amplitude": 50.0, "assetId": 373, "height": 60.0, "moment": 389.91888, "monitorTime": "2025-11-12 17:08:23", "obliguity": 0.83, "rotation": 0.0, "weight": 13.68, "windSpeed": 10.69},
+    {"amplitude": 50.0, "assetId": 373, "height": 60.0, "moment": 366.8908, "monitorTime": "2025-11-12 17:08:26", "obliguity": 0.47, "rotation": 0.0, "weight": 16.03, "windSpeed": 10.63},
+    {"amplitude": 50.0, "assetId": 373, "height": 60.0, "moment": 370.55273, "monitorTime": "2025-11-12 17:08:29", "obliguity": 0.2, "rotation": 0.0, "weight": 19.98, "windSpeed": 10.29},
+    {"amplitude": 50.0, "assetId": 373, "height": 60.0, "moment": 395.4821, "monitorTime": "2025-11-12 17:08:32", "obliguity": 0.67, "rotation": 0.0, "weight": 17.49, "windSpeed": 10.62},
+    {"amplitude": 50.0, "assetId": 373, "height": 60.0, "moment": 392.38065, "monitorTime": "2025-11-12 17:08:35", "obliguity": 0.53, "rotation": 0.0, "weight": 18.73, "windSpeed": 8.94},
+    {"amplitude": 50.0, "assetId": 373, "height": 60.0, "moment": 336.54108, "monitorTime": "2025-11-12 17:08:38", "obliguity": 0.36, "rotation": 0.0, "weight": 15.44, "windSpeed": 10.55}
+  ]
+}

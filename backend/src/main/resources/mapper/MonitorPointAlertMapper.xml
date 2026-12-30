@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.safety.mapper.MonitorPointAlertMapper">
+    <!-- 按设备和自定义天数查询每日报警数量（demo profile 使用 H2 MySQL 模式，DATEADD 在 H2 可用） -->
+    <select id="getAlarmCountByEquipmentAndDays" resultType="java.util.Map">
+        SELECT CAST(create_time AS DATE) AS alarmDate,
+               COUNT(*) AS alarmCount
+        FROM monitor_point_alert
+        WHERE equipment_id = #{equipmentId}
+          AND create_time &gt;= DATEADD('DAY', -#{days}, CURRENT_DATE)
+          AND create_time &lt; DATEADD('DAY', 1, CAST(CURRENT_DATE AS DATE))
+        <if test="alertType != null and alertType != ''">
+            AND alert_type = #{alertType}
+        </if>
+        GROUP BY CAST(create_time AS DATE)
+        ORDER BY alarmDate ASC
+    </select>
+</mapper>

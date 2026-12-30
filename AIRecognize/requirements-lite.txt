@@ -1,0 +1,6 @@
+# 轻量接口联调环境（不安装 TensorFlow/ModelScope/Ultralytics 时使用桩模型）
+flask>=2.2,<3.0
+numpy>=1.23,<1.24
+pandas>=1.5,<2.0
+scikit-learn>=1.2,<1.4
+Pillow>=9.5,<10.0

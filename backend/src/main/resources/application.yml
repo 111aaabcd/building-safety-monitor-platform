@@ -1,0 +1,70 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: safety-taskbook
+  profiles:
+    active: demo
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+    serialization:
+      write-dates-as-timestamps: false
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 20MB
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto
+
+app:
+  token:
+    ttl-seconds: 7200
+    header: Authorization
+    prefix: "Bearer "
+  tcp:
+    enabled: true
+    port: 9099
+  alarm:
+    merge-window-minutes: 5
+  storage:
+    upload-dir: ./uploads
+  video:
+    ffmpeg-path: ffmpeg
+  ai:
+    base-url: ""
+    timeout-seconds: 5
+    mock-when-unconfigured: true
+    image-dir: ./ai_image
+
+# 任务 3-2 / 3-3 视频流处理与 AI 检测配置
+camera:
+  ai:
+    baseUrl: ${CAMERA_AI_BASE_URL:http://127.0.0.1:8000/detect}
+    mock-when-unavailable: ${CAMERA_AI_MOCK_WHEN_UNAVAILABLE:true}
+  live:
+    enabled: ${CAMERA_LIVE_ENABLED:true}
+    baseUrl: ${CAMERA_LIVE_BASE_URL:http://127.0.0.1:8068}
+    interval-threshold-ms: ${CAMERA_LIVE_INTERVAL_MS:5000}
+    retry-interval-ms: ${CAMERA_LIVE_RETRY_MS:30000}
+    max-retry-count: ${CAMERA_LIVE_MAX_RETRY:3}
+    demo-fallback: ${CAMERA_LIVE_DEMO_FALLBACK:true}
+
+# 任务 4-2 塔吊 AI 风险预测（留空则跳过预测，不影响实时数据入库与规则报警）
+tower:
+  ai:
+    baseUrl: ${TOWER_AI_BASE_URL:}
+
+logging:
+  level:
+    root: INFO
+    com.example.safety: INFO
+    org.springframework.security: WARN

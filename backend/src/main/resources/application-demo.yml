@@ -1,0 +1,21 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:safety_task;MODE=MySQL;NON_KEYWORDS=VALUE;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema-h2.sql
+      encoding: UTF-8
+  h2:
+    console:
+      enabled: false
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 6379
+      timeout: 800ms
+      connect-timeout: 500ms
+      client-type: lettuce

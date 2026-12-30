@@ -14,3 +14,4 @@ dist/
 .env.local
 .idea/
 .vscode/
+/backend/src/main/resources/fonts/simhei.ttf

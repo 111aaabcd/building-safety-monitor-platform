@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>塔吊 3D 模型控制</title>
+    <link rel="icon" href="data:,">
+    <script src="js/three.min.js"></script>
+    <script src="js/OrbitControls.js"></script>
+    <script src="js/GLTFLoader.js"></script>
+    <style>
+        html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #f0f0f0; }
+        canvas { display: block; }
+        .control-panel {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.78); color: white; padding: 15px 20px;
+            border-radius: 8px; font-family: Arial, "Microsoft YaHei", sans-serif;
+            z-index: 10; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+        }
+        .control-group { margin-bottom: 12px; display: flex; align-items: center; gap: 10px; }
+        .control-group:last-child { margin-bottom: 0; }
+        .info { min-width: 145px; white-space: nowrap; }
+        .value { color: #4CAF50; font-weight: bold; }
+        input[type="range"] { width: 300px; }
+        button { padding: 5px 15px; background: #4CAF50; border: none; color: white; border-radius: 3px; cursor: pointer; }
+        button:hover { background: #45a049; }
+        #status { position: fixed; top: 16px; left: 16px; padding: 8px 14px; border-radius: 6px;
+            background: rgba(0, 0, 0, 0.7); color: #fff; font: 14px/1.4 Arial, "Microsoft YaHei", sans-serif; z-index: 10; }
+        #status.error { background: rgba(190, 30, 30, 0.88); }
+    </style>
+</head>
+<body>
+    <div id="status">正在加载塔吊模型…</div>
+    <div class="control-panel">
+        <div class="control-group">
+            <div class="info">旋转角度: <span id="angleValue" class="value">-90</span>°</div>
+            <input type="range" id="angleSlider" min="-180" max="180" step="1" value="-90">
+        </div>
+        <div class="control-group">
+            <div class="info">小车位置: <span id="cartValue" class="value">0</span></div>
+            <input type="range" id="cartSlider" min="-3800" max="3000" step="1" value="0">
+        </div>
+        <div class="control-group">
+            <div class="info">吊钩高度: <span id="hookValue" class="value">0</span></div>
+            <input type="range" id="hookSlider" min="-4500" max="1600" step="1" value="0">
+            <button id="resetBtn">重置所有</button>
+        </div>
+    </div>
+
+    <script>
+        // 塔体旋转中心（修正点）：默认模型的塔身原点不在旋转轴上
+        const rotationCenter = new THREE.Vector3(0, -14, 14);
+        // 模型内部（Plane002 局部坐标系）的吊臂下沿高度与吊绳原始高度
+        const JIB_ANCHOR_Y = 2900;
+        let originalHeight = 4000;
+
+        let plane002 = null;
+        let trolley = null;
+        let hook = null;
+        let rope = null;
+
+        let currentAngle = -90;
+        let trolleyPosition = 0;
+        let hookHeight = 0;
+        let ready = false;
+
+        const statusEl = document.getElementById('status');
+        const angleSlider = document.getElementById('angleSlider');
+        const angleValue = document.getElementById('angleValue');
+        const cartSlider = document.getElementById('cartSlider');
+        const cartValue = document.getElementById('cartValue');
+        const hookSlider = document.getElementById('hookSlider');
+        const hookValue = document.getElementById('hookValue');
+        const resetBtn = document.getElementById('resetBtn');
+
+        // 基础场景
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0xf0f0f0);
+
+        // 相机
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 5000);
+        camera.position.set(50, 30, 50);
+
+        // 渲染器
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.body.appendChild(renderer.domElement);
+
+        // 控制器
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.target.set(0, 2, 8);
+        controls.update();
+
+        // 光源：环境光 + 方向光，避免模型出现纯黑面
+        scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+        const directionalLight = new THREE.DirectionalLight(0xffffff, 0.9);
+        directionalLight.position.set(20, 30, 25);
+        scene.add(directionalLight);
+        const fillLight = new THREE.DirectionalLight(0xffffff, 0.35);
+        fillLight.position.set(-30, 10, -20);
+        scene.add(fillLight);
+
+        // 地面网格，便于观察前臂旋转
+        const grid = new THREE.GridHelper(120, 24, 0xbbbbbb, 0xdddddd);
+        grid.position.set(0, -13.95, 8);
+        scene.add(grid);
+
+        // 事件监听
+        angleSlider.addEventListener('input', () => applyRotation(parseFloat(angleSlider.value)));
+        cartSlider.addEventListener('input', () => applyTrolley(parseFloat(cartSlider.value), true));
+        hookSlider.addEventListener('input', () => applyHook(parseFloat(hookSlider.value)));
+        resetBtn.addEventListener('click', resetAll);
+        window.addEventListener('resize', onResize);
+
+        function findNestedPart(node, targetName, callback) {
+            if (node.name === targetName) {
+                callback(node);
+                return true;
+            }
+            for (const child of node.children) {
+                if (findNestedPart(child, targetName, callback)) return true;
+            }
+            return false;
+        }
+
+        function degreesToRadians(degrees) {
+            return degrees * (Math.PI / 180);
+        }
+
+        function applyRotation(degrees) {
+            if (!plane002) return;
+            currentAngle = Math.max(-180, Math.min(180, Number(degrees)));
+            angleSlider.value = String(currentAngle);
+            angleValue.textContent = Number.isInteger(currentAngle) ? currentAngle : currentAngle.toFixed(1);
+
+            const targetRadians = degreesToRadians(currentAngle);
+            const delta = targetRadians - plane002.rotation.y;
+            const offset = new THREE.Vector3().subVectors(plane002.position, rotationCenter);
+            offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), delta);
+            plane002.rotation.y = targetRadians;
+            plane002.position.copy(rotationCenter).add(offset);
+        }
+
+        function applyTrolley(position, updateSlider) {
+            if (!trolley) return;
+            if (typeof position === 'number' && !Number.isNaN(position)) {
+                trolleyPosition = Math.max(-3800, Math.min(3000, position));
+            }
+            if (updateSlider) {
+                cartSlider.value = String(trolleyPosition);
+                cartValue.textContent = trolleyPosition.toFixed(1);
+            }
+            trolley.position.set(trolleyPosition, 0, 0);
+            updateHookAndRope();
+        }
+
+        function applyHook(height) {
+            if (typeof height === 'number' && !Number.isNaN(height)) {
+                hookHeight = Math.max(-4500, Math.min(1600, height));
+            }
+            hookSlider.value = String(hookHeight);
+            hookValue.textContent = hookHeight.toFixed(1);
+            updateHookAndRope();
+        }
+
+        function updateHookAndRope() {
+            if (!hook || !trolley || !rope) return;
+            const hookY = hookHeight + 100; // +100 防止吊钩与小车穿模
+            hook.position.set(trolley.position.x, hookY, 0);
+
+            // 吊绳从吊臂下沿（JIB_ANCHOR_Y）伸到吊钩，保持顶端固定
+            const ropeLength = Math.max(20, JIB_ANCHOR_Y - hookY);
+            rope.scale.y = ropeLength / originalHeight;
+            rope.position.set(trolley.position.x, JIB_ANCHOR_Y - (originalHeight * rope.scale.y) / 2, 0);
+        }
+
+        function resetAll() {
+            hookHeight = 0;
+            applyRotation(-90);
+            applyHook(0);
+            applyTrolley(0, true);
+            controls.target.set(0, 2, 8);
+            camera.position.set(50, 30, 50);
+            controls.update();
+        }
+
+        function onResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        // 加载 glb 模型
+        const loader = new THREE.GLTFLoader();
+        loader.load(
+            'tdcfv2.glb',
+            function (gltf) {
+                const model = gltf.scene;
+                scene.add(model);
+                console.log('模型加载成功');
+
+                findNestedPart(model, 'Plane002', (part) => {
+                    plane002 = part;
+                    console.log('找到Plane002主部件');
+                    part.traverse(child => {
+                        switch (child.name) {
+                            case 'Plane002_Material_#44_0001':
+                                trolley = child;
+                                break;
+                            case 'Plane002_Material_#44_0002':
+                                hook = child;
+                                break;
+                            case 'Plane002_Material_#44_0003':
+                                rope = child;
+                                break;
+                        }
+                    });
+
+                    if (!trolley) console.warn('未找到小车组件(Plane002_Material_#44_0001)');
+                    if (!hook) console.warn('未找到吊钩组件(Plane002_Material_#44_0002)');
+                    if (!rope) console.warn('未找到吊线组件(Plane002_Material_#44_0003)');
+
+                    if (rope) {
+                        rope.geometry.computeBoundingBox();
+                        const box = rope.geometry.boundingBox;
+                        const h = box.max.y - box.min.y;
+                        if (h > 0) originalHeight = h;
+                    }
+
+                    ready = true;
+                    // 初始化到任务书约定位置
+                    plane002.rotation.y = 0;
+                    plane002.position.copy(rotationCenter);
+                    applyRotation(currentAngle);
+                    updateHookAndRope();
+                    cartValue.textContent = trolleyPosition.toFixed(1);
+                    hookValue.textContent = hookHeight.toFixed(1);
+
+                    statusEl.textContent = '模型已加载：拖拽旋转视角，滚轮缩放';
+                    statusEl.classList.remove('error');
+                    window.__craneReady = true;
+                });
+
+                if (!plane002) {
+                    statusEl.textContent = '模型已加载，但未找到 Plane002 部件';
+                    statusEl.classList.add('error');
+                }
+            },
+            function (xhr) {
+                if (xhr.total > 0) {
+                    statusEl.textContent = `正在加载塔吊模型… ${Math.round(xhr.loaded / xhr.total * 100)}%`;
+                }
+            },
+            function (error) {
+                console.error('加载出错:', error);
+                statusEl.textContent = '塔吊模型加载失败，请检查 public/tdcfv2.glb 是否存在';
+                statusEl.classList.add('error');
+            }
+        );
+
+        // 动画循环
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update();
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // 暴露给自动化测试/调试
+        window.__craneDebug = {
+            isReady: () => ready,
+            getState: () => ({
+                angle: currentAngle,
+                trolley: trolley ? trolley.position.x : null,
+                hookY: hook ? hook.position.y : null,
+                ropeScaleY: rope ? rope.scale.y : null,
+                ropeY: rope ? rope.position.y : null,
+                planeY: plane002 ? plane002.position.y : null,
+                planeZ: plane002 ? plane002.position.z : null
+            }),
+            applyRotation,
+            applyTrolley,
+            applyHook,
+            resetAll
+        };
+    </script>
+</body>
+</html>

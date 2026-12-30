@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.safety.mapper.EnvironmentValueMapper">
+
+    <resultMap id="EnvironmentValueMap" type="com.example.safety.entity.environment.EnvironmentValue">
+        <id column="id" property="id"/>
+        <result column="monitor_point_code" property="monitorPointCode"/>
+        <result column="asset_id" property="assetId"/>
+        <result column="value" property="value"/>
+        <result column="monitor_time" property="monitorTime"/>
+        <result column="date_type" property="dateType"/>
+        <result column="max_value" property="maxValue"/>
+        <result column="min_value" property="minValue"/>
+        <result column="avg_value" property="avgValue"/>
+        <result column="point_name" property="pointName"/>
+        <result column="unit" property="unit"/>
+        <result column="asset_name" property="assetName"/>
+        <result column="alarm_upper" property="alarmUpper"/>
+        <result column="alarm_lower" property="alarmLower"/>
+    </resultMap>
+
+    <!-- 每个监测点最新一条实时数据；环境监测点由 environment_monitor_point 定义 -->
+    <select id="getRealTimeList" resultMap="EnvironmentValueMap">
+        SELECT ev.id,
+               ev.monitor_point_code,
+               ev.asset_id,
+               ev.value,
+               ev.monitor_time,
+               ev.date_type,
+               ev.max_value,
+               ev.min_value,
+               ev.avg_value,
+               emp.point_name,
+               emp.unit,
+               emp.alarm_upper,
+               emp.alarm_lower,
+               d.device_name AS asset_name
+        FROM (
+            SELECT ev0.*,
+                   ROW_NUMBER() OVER (PARTITION BY ev0.monitor_point_code ORDER BY ev0.monitor_time DESC, ev0.id DESC) AS rn
+            FROM environment_value ev0
+            WHERE ev0.date_type = 'real_time'
+        ) ev
+        LEFT JOIN environment_monitor_point emp ON emp.point_code = ev.monitor_point_code
+        LEFT JOIN device d ON d.id = ev.asset_id
+        WHERE ev.rn = 1
+        ORDER BY ev.monitor_point_code ASC
+    </select>
+
+    <!-- 环境监测值分页查询：date_type、监测点编码、监测点名称模糊、监测时间范围 -->
+    <select id="selectByPage" resultMap="EnvironmentValueMap">
+        SELECT ev.id,
+               ev.monitor_point_code,
+               ev.asset_id,
+               ev.value,
+               ev.monitor_time,
+               ev.date_type,
+               ev.max_value,
+               ev.min_value,
+               ev.avg_value,
+               emp.point_name,
+               emp.unit,
+               emp.alarm_upper,
+               emp.alarm_lower,
+               d.device_name AS asset_name
+        FROM environment_value ev
+        LEFT JOIN environment_monitor_point emp ON emp.point_code = ev.monitor_point_code
+        LEFT JOIN device d ON d.id = ev.asset_id
+        <where>
+            <if test="data.dateType != null and data.dateType != ''">
+                AND ev.date_type = #{data.dateType}
+            </if>
+            <if test="data.monitorPointCode != null and data.monitorPointCode != ''">
+                AND ev.monitor_point_code = #{data.monitorPointCode}
+            </if>
+            <if test="data.monitorPointName != null and data.monitorPointName != ''">
+                AND emp.point_name LIKE CONCAT('%', #{data.monitorPointName}, '%')
+            </if>
+            <if test="data.startTime != null">
+                AND ev.monitor_time &gt;= #{data.startTime}
+            </if>
+            <if test="data.endTime != null">
+                AND ev.monitor_time &lt;= #{data.endTime}
+            </if>
+        </where>
+        ORDER BY ev.monitor_time DESC, ev.id DESC
+    </select>
+</mapper>

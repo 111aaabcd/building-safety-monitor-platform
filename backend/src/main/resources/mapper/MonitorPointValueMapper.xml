@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.safety.mapper.MonitorPointValueMapper">
+    <select id="getMonitorPointByAssetId" resultType="com.example.safety.entity.build.MonitorValue">
+        SELECT t1.id AS id,
+               t1.point_id AS monitorPointId,
+               t1.device_id AS equipmentId,
+               CAST(t1.metric_value AS CHAR) AS monitorData,
+               t1.collect_time AS monitorTime,
+               p.point_name AS monitorPointName,
+               dl.name AS location,
+               p.unit AS unit,
+               d.device_name AS equipmentName
+        FROM (
+            SELECT md.*,
+                   ROW_NUMBER() OVER (
+                       PARTITION BY md.point_id
+                       ORDER BY md.collect_time DESC, md.id DESC
+                   ) AS rn
+            FROM monitor_data md
+            WHERE md.device_id = #{id}
+              AND md.collect_time &gt;= DATEADD('DAY', -7, CURRENT_TIMESTAMP)
+        ) t1
+        JOIN monitor_point p ON p.id = t1.point_id
+        JOIN device d ON d.id = t1.device_id
+        LEFT JOIN device_location dl ON dl.id = d.location_id
+        WHERE t1.rn &lt;= 10
+          AND p.enabled = 1
+        ORDER BY t1.point_id ASC, t1.collect_time DESC
+    </select>
+</mapper>

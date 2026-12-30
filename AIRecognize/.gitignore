@@ -1,0 +1,72 @@
+# 1. 字节码文件（Python编译产物）
+__pycache__/
+*.py[cod]
+*$py.class
+
+# 2. 环境与依赖
+venv/
+env/
+ENV/
+.venv/
+.conda/
+*.egg-info/
+dist/
+build/
+*.egg
+.eggs/
+
+# 3. 环境变量与敏感配置
+.env
+.env.local
+.env.*.local
+config/local.py
+secrets.json
+
+# 5. 日志文件
+logs/
+*.log
+debug.log
+error.log
+
+# 6. 缓存与临时文件
+*.cache
+*.tmp
+*.temp
+.tmp/
+temp/
+.DS_Store
+Thumbs.db
+
+# 7. 编辑器/IDE配置
+.idea/
+.vscode/
+*.swp
+*.swo
+.project
+.pydevproject
+
+# 8. 测试与覆盖率
+.coverage
+htmlcov/
+.pytest_cache/
+.nyc_output/
+coverage.xml
+
+# 9. 数据分析/科学计算项目
+.ipynb_checkpoints/
+*.ipynb
+*.pkl
+*.csv
+*.xlsx
+*.pdf
+
+# 10/11. Web 项目运行产物
+instance/
+.webassets-cache
+*.pyc
+
+# 12. 其他
+*.pid
+*.seed
+*.pid.lock
+.python-version

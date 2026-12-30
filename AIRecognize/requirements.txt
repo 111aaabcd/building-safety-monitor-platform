@@ -1,0 +1,22 @@
+# 任务书 Python 3.9.12 环境依赖（课程资料未随附原 requirements.txt，此为等价适配清单）
+# 建议：conda create -n myenv python=3.9.12 && conda activate myenv
+#       pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
+
+# Web 服务
+flask>=2.2,<3.0
+Werkzeug>=2.2,<3.0
+
+# 数据处理与图像
+numpy>=1.23,<1.24
+pandas>=1.5,<2.0
+scikit-learn>=1.2,<1.4
+Pillow>=9.5,<10.0
+opencv-python>=4.8,<5.0
+h5py>=3.8,<4.0
+
+# 深度学习与开源模型
+tensorflow>=2.12,<2.16
+modelscope>=1.9,<2.0
+torch>=1.13,<2.2
+torchvision>=0.14,<0.17
+ultralytics>=8.0,<9.0

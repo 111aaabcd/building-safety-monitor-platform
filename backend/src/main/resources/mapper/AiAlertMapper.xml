@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.safety.mapper.AiAlertMapper">
+
+    <resultMap id="AiAlertResultMap" type="com.example.safety.entity.camera.AiAlert">
+        <id column="id" property="id" jdbcType="INTEGER"/>
+        <result column="alert_time" property="alertTime" jdbcType="TIMESTAMP"/>
+        <result column="alert_type" property="alertType" jdbcType="VARCHAR"/>
+        <result column="alert_content" property="alertContent" jdbcType="VARCHAR"/>
+        <result column="alert_img" property="alertImg" jdbcType="VARCHAR"/>
+        <result column="alert_status" property="alertStatus" jdbcType="VARCHAR"/>
+        <result column="handle_by" property="handleBy" jdbcType="VARCHAR"/>
+        <result column="handle_content" property="handleContent" jdbcType="VARCHAR"/>
+        <result column="handle_time" property="handleTime" jdbcType="TIMESTAMP"/>
+        <result column="create_time" property="createTime" jdbcType="TIMESTAMP"/>
+        <result column="update_time" property="updateTime" jdbcType="TIMESTAMP"/>
+        <result column="update_user_id" property="updateUserId" jdbcType="BIGINT"/>
+        <result column="equipment_id" property="equipmentId" jdbcType="INTEGER"/>
+        <result column="asset_name" property="assetName" jdbcType="VARCHAR"/>
+        <result column="asset_code" property="code" jdbcType="VARCHAR"/>
+        <result column="location_name" property="locationName" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <sql id="Alert_Select_Columns">
+        a.*,
+        e.asset_name AS asset_name,
+        e.asset_code AS asset_code,
+        l.location_name AS location_name
+    </sql>
+
+    <select id="selectPage" resultMap="AiAlertResultMap">
+        SELECT
+        <include refid="Alert_Select_Columns"/>
+        FROM ai_alert a
+        LEFT JOIN equipment_assets e ON a.equipment_id = e.asset_id
+        LEFT JOIN equipment_location l ON e.location_id = l.location_id
+        <where>
+            <if test="data.assetCode != null and data.assetCode != ''">
+                AND e.asset_code LIKE CONCAT('%', #{data.assetCode}, '%')
+            </if>
+            <if test="data.alertType != null and data.alertType != ''">
+                AND a.alert_type LIKE CONCAT('%', #{data.alertType}, '%')
+            </if>
+            <if test="data.alertStatus != null and data.alertStatus != ''">
+                AND a.alert_status = #{data.alertStatus}
+            </if>
+            <if test="data.startTime != null and data.startTime != ''">
+                AND a.alert_time &gt;= #{data.startTime}
+            </if>
+            <if test="data.endTime != null and data.endTime != ''">
+                AND a.alert_time &lt;= #{data.endTime}
+            </if>
+        </where>
+        ORDER BY a.alert_time DESC, a.id DESC
+    </select>
+
+    <select id="getAiAlertById" resultMap="AiAlertResultMap">
+        SELECT
+        <include refid="Alert_Select_Columns"/>
+        FROM ai_alert a
+        LEFT JOIN equipment_assets e ON a.equipment_id = e.asset_id
+        LEFT JOIN equipment_location l ON e.location_id = l.location_id
+        WHERE a.id = #{id}
+    </select>
+</mapper>
